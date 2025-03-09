@@ -1,0 +1,6 @@
+namespace messaging;
+
+table Message {
+  text:string;
+}
+root_type Message;
