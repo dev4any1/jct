@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JCT transport benchmark</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f6f6f4;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e6e6e3; --grid-minor: #f0f0ee; --stem: #c9c9c5;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222220;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #333331; --grid-minor: #282826; --stem: #4a4a47;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #222220;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #333331; --grid-minor: #282826; --stem: #4a4a47;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-1); color: var(--text-primary);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--grid); }
+.meta, .note, figcaption, .legend, summary { color: var(--text-secondary); }
+.method { max-width: 75ch; }
+figure { margin: 16px 0 4px; }
+figcaption { margin-bottom: 6px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; gap: 16px; margin: 0 0 4px; font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.s1 { fill: var(--s1); } .s2 { fill: var(--s2); } .s3 { fill: var(--s3); }
+circle.s1, circle.s2, circle.s3 { stroke: var(--surface-1); stroke-width: 2; }
+.grid { stroke: var(--grid); stroke-width: 1; } .grid.minor { stroke: var(--grid-minor); }
+.stem { stroke: var(--stem); stroke-width: 2; }
+.axis { fill: var(--text-secondary); font-size: 11px; }
+.label { fill: var(--text-primary); font-size: 13px; }
+.value { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.hit { fill: transparent; }
+.row:hover .hit, .row:focus .hit { fill: var(--surface-2); }
+.row:focus { outline: none; }
+.row:focus-visible .hit { stroke: var(--text-secondary); stroke-dasharray: 2 2; }
+details { margin: 4px 0 20px; }
+summary { cursor: pointer; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13px;
+  font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
+th:first-child { text-align: left; font-weight: 500; }
+thead th { color: var(--text-secondary); font-weight: 500; }
+dl.transports dt { font-weight: 600; margin-top: 10px; }
+dl.transports dd { margin: 2px 0 0; color: var(--text-secondary); }
+code { font-size: 12px; color: var(--text-secondary); }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1);
+  border: 1px solid var(--grid); border-radius: 6px; padding: 6px 10px; font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12); max-width: 360px; }
+#tip strong { display: block; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+#tip span { color: var(--text-secondary); }
+</style>
+</head>
+<body class="viz-root">
+<main>
+<header>
+<h1>Java communication transports: request/reply benchmark</h1>
+<p class="meta">Amazon.com Inc. 25.0.5.1 · Linux 7.0.0-44-generic (amd64) · 16 CPUs · 2026-12-08T18:56:43.488828967Z</p>
+<p class="method">Every transport runs the same JUnit test in its own JVM. Client and server run in that JVM and talk over loopback (or a memory-mapped file). <b>Latency</b>: one client, sequential round trips, 10000 warm-up calls, then 20000 timed calls (System.nanoTime per call). <b>Throughput</b>: 4 concurrent clients, one connection each, 20000 calls each. Every reply is checked byte for byte against its request.</p>
+</header>
+<section>
+<h2>64-byte payload</h2>
+<figure>
+<figcaption>Round-trip latency, single client, sorted by median. Log scale, µs, lower is better.</figcaption>
+<div class="legend"><span><svg width="14" height="14" aria-hidden="true"><circle class="s1" cx="7" cy="7" r="5"/></svg>p50</span><span><svg width="14" height="14" aria-hidden="true"><circle class="s2" cx="7" cy="7" r="5"/></svg>p99</span><span><svg width="14" height="14" aria-hidden="true"><circle class="s3" cx="7" cy="7" r="5"/></svg>p99.9</span></div>
+<svg viewBox="0 0 830 428" role="img" aria-label="Latency percentiles by transport, 64 bytes">
+<line class="grid" x1="190.0" x2="190.0" y1="28" y2="398"/><text class="axis" x="190.0" y="414" text-anchor="middle">0.1</text><line class="grid minor" x1="236.7" x2="236.7" y1="28" y2="398"/><line class="grid minor" x1="298.3" x2="298.3" y1="28" y2="398"/><line class="grid" x1="345.0" x2="345.0" y1="28" y2="398"/><text class="axis" x="345.0" y="414" text-anchor="middle">1</text><line class="grid minor" x1="391.7" x2="391.7" y1="28" y2="398"/><line class="grid minor" x1="453.3" x2="453.3" y1="28" y2="398"/><line class="grid" x1="500.0" x2="500.0" y1="28" y2="398"/><text class="axis" x="500.0" y="414" text-anchor="middle">10</text><line class="grid minor" x1="546.7" x2="546.7" y1="28" y2="398"/><line class="grid minor" x1="608.3" x2="608.3" y1="28" y2="398"/><line class="grid" x1="655.0" x2="655.0" y1="28" y2="398"/><text class="axis" x="655.0" y="414" text-anchor="middle">100</text><line class="grid minor" x1="701.7" x2="701.7" y1="28" y2="398"/><line class="grid minor" x1="763.3" x2="763.3" y1="28" y2="398"/><line class="grid" x1="810.0" x2="810.0" y1="28" y2="398"/><text class="axis" x="810.0" y="414" text-anchor="middle">1,000</text><text class="axis" x="810.0" y="22" text-anchor="end">µs</text><g class="row" tabindex="0" data-tip="Shared memory (mmap)|p50 0.48 µs · p99 1.93 µs · p99.9 3.78 µs · max 10.8 µs"><rect class="hit" x="0" y="34" width="830" height="30"/><text class="label" x="178" y="53" text-anchor="end">Shared memory (mmap)</text><line class="stem" x1="295.0" x2="434.5" y1="49" y2="49"/><circle class="s3" cx="434.5" cy="49" r="5"/><circle class="s2" cx="389.2" cy="49" r="5"/><circle class="s1" cx="295.0" cy="49" r="5"/><text class="value" x="286.0" y="53" text-anchor="end">0.48</text></g>
+<g class="row" tabindex="0" data-tip="Custom TCP|p50 9.29 µs · p99 12.6 µs · p99.9 19.3 µs · max 169 µs"><rect class="hit" x="0" y="64" width="830" height="30"/><text class="label" x="178" y="83" text-anchor="end">Custom TCP</text><line class="stem" x1="495.0" x2="544.4" y1="79" y2="79"/><circle class="s3" cx="544.4" cy="79" r="5"/><circle class="s2" cx="515.5" cy="79" r="5"/><circle class="s1" cx="495.0" cy="79" r="5"/><text class="value" x="486.0" y="83" text-anchor="end">9.29</text></g>
+<g class="row" tabindex="0" data-tip="FlatBuffers / TCP|p50 9.61 µs · p99 12.8 µs · p99.9 18.5 µs · max 164 µs"><rect class="hit" x="0" y="94" width="830" height="30"/><text class="label" x="178" y="113" text-anchor="end">FlatBuffers / TCP</text><line class="stem" x1="497.3" x2="541.4" y1="109" y2="109"/><circle class="s3" cx="541.4" cy="109" r="5"/><circle class="s2" cx="516.8" cy="109" r="5"/><circle class="s1" cx="497.3" cy="109" r="5"/><text class="value" x="488.3" y="113" text-anchor="end">9.61</text></g>
+<g class="row" tabindex="0" data-tip="NNG / nanomsg SP|p50 9.73 µs · p99 20.9 µs · p99.9 85.5 µs · max 188 µs"><rect class="hit" x="0" y="124" width="830" height="30"/><text class="label" x="178" y="143" text-anchor="end">NNG / nanomsg SP</text><line class="stem" x1="498.1" x2="644.4" y1="139" y2="139"/><circle class="s3" cx="644.4" cy="139" r="5"/><circle class="s2" cx="549.5" cy="139" r="5"/><circle class="s1" cx="498.1" cy="139" r="5"/><text class="value" x="489.1" y="143" text-anchor="end">9.73</text></g>
+<g class="row" tabindex="0" data-tip="MessagePack / TCP|p50 10.1 µs · p99 21.0 µs · p99.9 28.9 µs · max 159 µs"><rect class="hit" x="0" y="154" width="830" height="30"/><text class="label" x="178" y="173" text-anchor="end">MessagePack / TCP</text><line class="stem" x1="500.9" x2="571.5" y1="169" y2="169"/><circle class="s3" cx="571.5" cy="169" r="5"/><circle class="s2" cx="549.9" cy="169" r="5"/><circle class="s1" cx="500.9" cy="169" r="5"/><text class="value" x="491.9" y="173" text-anchor="end">10.1</text></g>
+<g class="row" tabindex="0" data-tip="Cap&#39;n Proto / TCP|p50 22.1 µs · p99 28.8 µs · p99.9 102 µs · max 2,395 µs"><rect class="hit" x="0" y="184" width="830" height="30"/><text class="label" x="178" y="203" text-anchor="end">Cap&#39;n Proto / TCP</text><line class="stem" x1="553.4" x2="656.1" y1="199" y2="199"/><circle class="s3" cx="656.1" cy="199" r="5"/><circle class="s2" cx="571.2" cy="199" r="5"/><circle class="s1" cx="553.4" cy="199" r="5"/><text class="value" x="544.4" y="203" text-anchor="end">22.1</text></g>
+<g class="row" tabindex="0" data-tip="QUIC (Netty/quiche)|p50 22.8 µs · p99 45.7 µs · p99.9 129 µs · max 330 µs"><rect class="hit" x="0" y="214" width="830" height="30"/><text class="label" x="178" y="233" text-anchor="end">QUIC (Netty/quiche)</text><line class="stem" x1="555.4" x2="672.0" y1="229" y2="229"/><circle class="s3" cx="672.0" cy="229" r="5"/><circle class="s2" cx="602.2" cy="229" r="5"/><circle class="s1" cx="555.4" cy="229" r="5"/><text class="value" x="546.4" y="233" text-anchor="end">22.8</text></g>
+<g class="row" tabindex="0" data-tip="WebSocket|p50 23.0 µs · p99 60.8 µs · p99.9 153 µs · max 330 µs"><rect class="hit" x="0" y="244" width="830" height="30"/><text class="label" x="178" y="263" text-anchor="end">WebSocket</text><line class="stem" x1="555.9" x2="683.5" y1="259" y2="259"/><circle class="s3" cx="683.5" cy="259" r="5"/><circle class="s2" cx="621.5" cy="259" r="5"/><circle class="s1" cx="555.9" cy="259" r="5"/><text class="value" x="546.9" y="263" text-anchor="end">23.0</text></g>
+<g class="row" tabindex="0" data-tip="ZeroMQ (JeroMQ)|p50 26.8 µs · p99 60.8 µs · p99.9 151 µs · max 521 µs"><rect class="hit" x="0" y="274" width="830" height="30"/><text class="label" x="178" y="293" text-anchor="end">ZeroMQ (JeroMQ)</text><line class="stem" x1="566.3" x2="682.8" y1="289" y2="289"/><circle class="s3" cx="682.8" cy="289" r="5"/><circle class="s2" cx="621.5" cy="289" r="5"/><circle class="s1" cx="566.3" cy="289" r="5"/><text class="value" x="557.3" y="293" text-anchor="end">26.8</text></g>
+<g class="row" tabindex="0" data-tip="gRPC|p50 27.7 µs · p99 42.3 µs · p99.9 110 µs · max 5,431 µs"><rect class="hit" x="0" y="304" width="830" height="30"/><text class="label" x="178" y="323" text-anchor="end">gRPC</text><line class="stem" x1="568.6" x2="661.3" y1="319" y2="319"/><circle class="s3" cx="661.3" cy="319" r="5"/><circle class="s2" cx="597.1" cy="319" r="5"/><circle class="s1" cx="568.6" cy="319" r="5"/><text class="value" x="559.6" y="323" text-anchor="end">27.7</text></g>
+<g class="row" tabindex="0" data-tip="Redis pub/sub|p50 47.3 µs · p99 117 µs · p99.9 203 µs · max 1,044 µs"><rect class="hit" x="0" y="334" width="830" height="30"/><text class="label" x="178" y="353" text-anchor="end">Redis pub/sub</text><line class="stem" x1="604.5" x2="702.8" y1="349" y2="349"/><circle class="s3" cx="702.8" cy="349" r="5"/><circle class="s2" cx="665.5" cy="349" r="5"/><circle class="s1" cx="604.5" cy="349" r="5"/><text class="value" x="595.5" y="353" text-anchor="end">47.3</text></g>
+<g class="row" tabindex="0" data-tip="Arrow Flight|p50 51.0 µs · p99 146 µs · p99.9 329 µs · max 5,313 µs"><rect class="hit" x="0" y="364" width="830" height="30"/><text class="label" x="178" y="383" text-anchor="end">Arrow Flight</text><line class="stem" x1="609.7" x2="735.2" y1="379" y2="379"/><circle class="s3" cx="735.2" cy="379" r="5"/><circle class="s2" cx="680.6" cy="379" r="5"/><circle class="s1" cx="609.7" cy="379" r="5"/><text class="value" x="600.7" y="383" text-anchor="end">51.0</text></g>
+</svg>
+</figure>
+<details><summary>Latency table (µs)</summary>
+<table>
+<thead><tr><th>Transport</th><th>min</th><th>mean</th><th>p50</th><th>p90</th><th>p99</th><th>p99.9</th><th>p99.99</th><th>max</th></tr></thead>
+<tbody>
+<tr><th>Shared memory (mmap)</th><td>0.42</td><td>0.52</td><td>0.48</td><td>0.49</td><td>1.93</td><td>3.78</td><td>6.66</td><td>10.8</td></tr>
+<tr><th>Custom TCP</th><td>8.19</td><td>9.48</td><td>9.29</td><td>10.0</td><td>12.6</td><td>19.3</td><td>37.9</td><td>169</td></tr>
+<tr><th>FlatBuffers / TCP</th><td>9.08</td><td>9.78</td><td>9.61</td><td>10.1</td><td>12.8</td><td>18.5</td><td>45.8</td><td>164</td></tr>
+<tr><th>NNG / nanomsg SP</th><td>8.94</td><td>10.3</td><td>9.73</td><td>10.9</td><td>20.9</td><td>85.5</td><td>165</td><td>188</td></tr>
+<tr><th>MessagePack / TCP</th><td>9.35</td><td>10.6</td><td>10.1</td><td>11.4</td><td>21.0</td><td>28.9</td><td>141</td><td>159</td></tr>
+<tr><th>Cap&#39;n Proto / TCP</th><td>18.5</td><td>23.0</td><td>22.1</td><td>24.4</td><td>28.8</td><td>102</td><td>2,073</td><td>2,395</td></tr>
+<tr><th>QUIC (Netty/quiche)</th><td>20.4</td><td>24.4</td><td>22.8</td><td>28.0</td><td>45.7</td><td>129</td><td>221</td><td>330</td></tr>
+<tr><th>WebSocket</th><td>16.7</td><td>27.1</td><td>23.0</td><td>42.1</td><td>60.8</td><td>153</td><td>233</td><td>330</td></tr>
+<tr><th>ZeroMQ (JeroMQ)</th><td>23.5</td><td>30.8</td><td>26.8</td><td>43.1</td><td>60.8</td><td>151</td><td>388</td><td>521</td></tr>
+<tr><th>gRPC</th><td>25.5</td><td>29.1</td><td>27.7</td><td>31.0</td><td>42.3</td><td>110</td><td>267</td><td>5,431</td></tr>
+<tr><th>Redis pub/sub</th><td>38.5</td><td>55.0</td><td>47.3</td><td>77.7</td><td>117</td><td>203</td><td>540</td><td>1,044</td></tr>
+<tr><th>Arrow Flight</th><td>41.9</td><td>60.5</td><td>51.0</td><td>89.6</td><td>146</td><td>329</td><td>540</td><td>5,313</td></tr>
+</tbody></table></details>
+<figure>
+<figcaption>Throughput, round trips per second, sorted by the 4-client result. Log scale, higher is better.</figcaption>
+<div class="legend"><span><svg width="14" height="14" aria-hidden="true"><circle class="s1" cx="7" cy="7" r="5"/></svg>1 client</span><span><svg width="14" height="14" aria-hidden="true"><circle class="s2" cx="7" cy="7" r="5"/></svg>4 clients</span></div>
+<svg viewBox="0 0 870 428" role="img" aria-label="Throughput by transport, 64 bytes">
+<line class="grid" x1="190.0" x2="190.0" y1="28" y2="398"/><text class="axis" x="190.0" y="414" text-anchor="middle">10k</text><line class="grid minor" x1="252.2" x2="252.2" y1="28" y2="398"/><text class="axis" x="252.2" y="414" text-anchor="middle">20k</text><line class="grid minor" x1="334.5" x2="334.5" y1="28" y2="398"/><text class="axis" x="334.5" y="414" text-anchor="middle">50k</text><line class="grid" x1="396.7" x2="396.7" y1="28" y2="398"/><text class="axis" x="396.7" y="414" text-anchor="middle">100k</text><line class="grid minor" x1="458.9" x2="458.9" y1="28" y2="398"/><text class="axis" x="458.9" y="414" text-anchor="middle">200k</text><line class="grid minor" x1="541.1" x2="541.1" y1="28" y2="398"/><text class="axis" x="541.1" y="414" text-anchor="middle">500k</text><line class="grid" x1="603.3" x2="603.3" y1="28" y2="398"/><text class="axis" x="603.3" y="414" text-anchor="middle">1M</text><line class="grid minor" x1="665.5" x2="665.5" y1="28" y2="398"/><text class="axis" x="665.5" y="414" text-anchor="middle">2M</text><line class="grid minor" x1="747.8" x2="747.8" y1="28" y2="398"/><text class="axis" x="747.8" y="414" text-anchor="middle">5M</text><line class="grid" x1="810.0" x2="810.0" y1="28" y2="398"/><text class="axis" x="810.0" y="414" text-anchor="middle">10M</text><text class="axis" x="810.0" y="22" text-anchor="end">msg/s</text><g class="row" tabindex="0" data-tip="Shared memory (mmap)|1 client 1.63M msg/s · 4 clients 5.71M msg/s (p50 0.43 µs, p99 2.12 µs)"><rect class="hit" x="0" y="34" width="870" height="30"/><text class="label" x="178" y="53" text-anchor="end">Shared memory (mmap)</text><line class="stem" x1="647.0" x2="759.7" y1="49" y2="49"/><circle class="s1" cx="647.0" cy="49" r="5"/><circle class="s2" cx="759.7" cy="49" r="5"/><text class="value" x="768.7" y="53">5.71M</text></g>
+<g class="row" tabindex="0" data-tip="Custom TCP|1 client 104k msg/s · 4 clients 245k msg/s (p50 12.6 µs, p99 23.7 µs)"><rect class="hit" x="0" y="64" width="870" height="30"/><text class="label" x="178" y="83" text-anchor="end">Custom TCP</text><line class="stem" x1="400.1" x2="477.2" y1="79" y2="79"/><circle class="s1" cx="400.1" cy="79" r="5"/><circle class="s2" cx="477.2" cy="79" r="5"/><text class="value" x="486.2" y="83">245k</text></g>
+<g class="row" tabindex="0" data-tip="NNG / nanomsg SP|1 client 95k msg/s · 4 clients 243k msg/s (p50 12.5 µs, p99 25.4 µs)"><rect class="hit" x="0" y="94" width="870" height="30"/><text class="label" x="178" y="113" text-anchor="end">NNG / nanomsg SP</text><line class="stem" x1="392.2" x2="476.4" y1="109" y2="109"/><circle class="s1" cx="392.2" cy="109" r="5"/><circle class="s2" cx="476.4" cy="109" r="5"/><text class="value" x="485.4" y="113">243k</text></g>
+<g class="row" tabindex="0" data-tip="FlatBuffers / TCP|1 client 101k msg/s · 4 clients 230k msg/s (p50 13.0 µs, p99 23.8 µs)"><rect class="hit" x="0" y="124" width="870" height="30"/><text class="label" x="178" y="143" text-anchor="end">FlatBuffers / TCP</text><line class="stem" x1="397.2" x2="471.6" y1="139" y2="139"/><circle class="s1" cx="397.2" cy="139" r="5"/><circle class="s2" cx="471.6" cy="139" r="5"/><text class="value" x="480.6" y="143">230k</text></g>
+<g class="row" tabindex="0" data-tip="MessagePack / TCP|1 client 93k msg/s · 4 clients 148k msg/s (p50 13.3 µs, p99 195 µs)"><rect class="hit" x="0" y="154" width="870" height="30"/><text class="label" x="178" y="173" text-anchor="end">MessagePack / TCP</text><line class="stem" x1="389.9" x2="432.0" y1="169" y2="169"/><circle class="s1" cx="389.9" cy="169" r="5"/><circle class="s2" cx="432.0" cy="169" r="5"/><text class="value" x="441.0" y="173">148k</text></g>
+<g class="row" tabindex="0" data-tip="WebSocket|1 client 36k msg/s · 4 clients 127k msg/s (p50 27.6 µs, p99 66.3 µs)"><rect class="hit" x="0" y="184" width="870" height="30"/><text class="label" x="178" y="203" text-anchor="end">WebSocket</text><line class="stem" x1="305.6" x2="418.1" y1="199" y2="199"/><circle class="s1" cx="305.6" cy="199" r="5"/><circle class="s2" cx="418.1" cy="199" r="5"/><text class="value" x="427.1" y="203">127k</text></g>
+<g class="row" tabindex="0" data-tip="Cap&#39;n Proto / TCP|1 client 43k msg/s · 4 clients 116k msg/s (p50 27.4 µs, p99 54.5 µs)"><rect class="hit" x="0" y="214" width="870" height="30"/><text class="label" x="178" y="233" text-anchor="end">Cap&#39;n Proto / TCP</text><line class="stem" x1="321.3" x2="409.8" y1="229" y2="229"/><circle class="s1" cx="321.3" cy="229" r="5"/><circle class="s2" cx="409.8" cy="229" r="5"/><text class="value" x="418.8" y="233">116k</text></g>
+<g class="row" tabindex="0" data-tip="ZeroMQ (JeroMQ)|1 client 32k msg/s · 4 clients 96k msg/s (p50 40.3 µs, p99 56.4 µs)"><rect class="hit" x="0" y="244" width="870" height="30"/><text class="label" x="178" y="263" text-anchor="end">ZeroMQ (JeroMQ)</text><line class="stem" x1="294.9" x2="393.0" y1="259" y2="259"/><circle class="s1" cx="294.9" cy="259" r="5"/><circle class="s2" cx="393.0" cy="259" r="5"/><text class="value" x="402.0" y="263">96k</text></g>
+<g class="row" tabindex="0" data-tip="QUIC (Netty/quiche)|1 client 41k msg/s · 4 clients 91k msg/s (p50 39.2 µs, p99 91.1 µs)"><rect class="hit" x="0" y="274" width="870" height="30"/><text class="label" x="178" y="293" text-anchor="end">QUIC (Netty/quiche)</text><line class="stem" x1="315.7" x2="387.8" y1="289" y2="289"/><circle class="s1" cx="315.7" cy="289" r="5"/><circle class="s2" cx="387.8" cy="289" r="5"/><text class="value" x="396.8" y="293">91k</text></g>
+<g class="row" tabindex="0" data-tip="gRPC|1 client 34k msg/s · 4 clients 58k msg/s (p50 53.2 µs, p99 335 µs)"><rect class="hit" x="0" y="304" width="870" height="30"/><text class="label" x="178" y="323" text-anchor="end">gRPC</text><line class="stem" x1="300.2" x2="347.4" y1="319" y2="319"/><circle class="s1" cx="300.2" cy="319" r="5"/><circle class="s2" cx="347.4" cy="319" r="5"/><text class="value" x="356.4" y="323">58k</text></g>
+<g class="row" tabindex="0" data-tip="Redis pub/sub|1 client 18k msg/s · 4 clients 53k msg/s (p50 73.6 µs, p99 93.7 µs)"><rect class="hit" x="0" y="334" width="870" height="30"/><text class="label" x="178" y="353" text-anchor="end">Redis pub/sub</text><line class="stem" x1="243.2" x2="340.2" y1="349" y2="349"/><circle class="s1" cx="243.2" cy="349" r="5"/><circle class="s2" cx="340.2" cy="349" r="5"/><text class="value" x="349.2" y="353">53k</text></g>
+<g class="row" tabindex="0" data-tip="Arrow Flight|1 client 16k msg/s · 4 clients 18k msg/s (p50 236 µs, p99 362 µs)"><rect class="hit" x="0" y="364" width="870" height="30"/><text class="label" x="178" y="383" text-anchor="end">Arrow Flight</text><line class="stem" x1="234.6" x2="240.3" y1="379" y2="379"/><circle class="s1" cx="234.6" cy="379" r="5"/><circle class="s2" cx="240.3" cy="379" r="5"/><text class="value" x="249.3" y="383">18k</text></g>
+</svg>
+</figure>
+<details><summary>Throughput table</summary>
+<table>
+<thead><tr><th>Transport</th><th>1 client msg/s</th><th>4 clients msg/s</th><th>scaling</th><th>4-client p50 µs</th><th>4-client p99 µs</th></tr></thead>
+<tbody>
+<tr><th>Shared memory (mmap)</th><td>1.63M</td><td>5.71M</td><td>3.5×</td><td>0.43</td><td>2.12</td></tr>
+<tr><th>Custom TCP</th><td>104k</td><td>245k</td><td>2.4×</td><td>12.6</td><td>23.7</td></tr>
+<tr><th>NNG / nanomsg SP</th><td>95k</td><td>243k</td><td>2.6×</td><td>12.5</td><td>25.4</td></tr>
+<tr><th>FlatBuffers / TCP</th><td>101k</td><td>230k</td><td>2.3×</td><td>13.0</td><td>23.8</td></tr>
+<tr><th>MessagePack / TCP</th><td>93k</td><td>148k</td><td>1.6×</td><td>13.3</td><td>195</td></tr>
+<tr><th>WebSocket</th><td>36k</td><td>127k</td><td>3.5×</td><td>27.6</td><td>66.3</td></tr>
+<tr><th>Cap&#39;n Proto / TCP</th><td>43k</td><td>116k</td><td>2.7×</td><td>27.4</td><td>54.5</td></tr>
+<tr><th>ZeroMQ (JeroMQ)</th><td>32k</td><td>96k</td><td>3.0×</td><td>40.3</td><td>56.4</td></tr>
+<tr><th>QUIC (Netty/quiche)</th><td>41k</td><td>91k</td><td>2.2×</td><td>39.2</td><td>91.1</td></tr>
+<tr><th>gRPC</th><td>34k</td><td>58k</td><td>1.7×</td><td>53.2</td><td>335</td></tr>
+<tr><th>Redis pub/sub</th><td>18k</td><td>53k</td><td>2.9×</td><td>73.6</td><td>93.7</td></tr>
+<tr><th>Arrow Flight</th><td>16k</td><td>18k</td><td>1.1×</td><td>236</td><td>362</td></tr>
+</tbody></table></details>
+</section>
+<section>
+<h2>4096-byte payload</h2>
+<figure>
+<figcaption>Round-trip latency, single client, sorted by median. Log scale, µs, lower is better.</figcaption>
+<div class="legend"><span><svg width="14" height="14" aria-hidden="true"><circle class="s1" cx="7" cy="7" r="5"/></svg>p50</span><span><svg width="14" height="14" aria-hidden="true"><circle class="s2" cx="7" cy="7" r="5"/></svg>p99</span><span><svg width="14" height="14" aria-hidden="true"><circle class="s3" cx="7" cy="7" r="5"/></svg>p99.9</span></div>
+<svg viewBox="0 0 830 428" role="img" aria-label="Latency percentiles by transport, 4096 bytes">
+<line class="grid" x1="190.0" x2="190.0" y1="28" y2="398"/><text class="axis" x="190.0" y="414" text-anchor="middle">1</text><line class="grid minor" x1="252.2" x2="252.2" y1="28" y2="398"/><text class="axis" x="252.2" y="414" text-anchor="middle">2</text><line class="grid minor" x1="334.5" x2="334.5" y1="28" y2="398"/><text class="axis" x="334.5" y="414" text-anchor="middle">5</text><line class="grid" x1="396.7" x2="396.7" y1="28" y2="398"/><text class="axis" x="396.7" y="414" text-anchor="middle">10</text><line class="grid minor" x1="458.9" x2="458.9" y1="28" y2="398"/><text class="axis" x="458.9" y="414" text-anchor="middle">20</text><line class="grid minor" x1="541.1" x2="541.1" y1="28" y2="398"/><text class="axis" x="541.1" y="414" text-anchor="middle">50</text><line class="grid" x1="603.3" x2="603.3" y1="28" y2="398"/><text class="axis" x="603.3" y="414" text-anchor="middle">100</text><line class="grid minor" x1="665.5" x2="665.5" y1="28" y2="398"/><text class="axis" x="665.5" y="414" text-anchor="middle">200</text><line class="grid minor" x1="747.8" x2="747.8" y1="28" y2="398"/><text class="axis" x="747.8" y="414" text-anchor="middle">500</text><line class="grid" x1="810.0" x2="810.0" y1="28" y2="398"/><text class="axis" x="810.0" y="414" text-anchor="middle">1,000</text><text class="axis" x="810.0" y="22" text-anchor="end">µs</text><g class="row" tabindex="0" data-tip="Shared memory (mmap)|p50 1.97 µs · p99 5.83 µs · p99.9 8.24 µs · max 2,993 µs"><rect class="hit" x="0" y="34" width="830" height="30"/><text class="label" x="178" y="53" text-anchor="end">Shared memory (mmap)</text><line class="stem" x1="250.7" x2="379.3" y1="49" y2="49"/><circle class="s3" cx="379.3" cy="49" r="5"/><circle class="s2" cx="348.2" cy="49" r="5"/><circle class="s1" cx="250.7" cy="49" r="5"/><text class="value" x="241.7" y="53" text-anchor="end">1.97</text></g>
+<g class="row" tabindex="0" data-tip="Custom TCP|p50 12.5 µs · p99 20.6 µs · p99.9 28.1 µs · max 2,727 µs"><rect class="hit" x="0" y="64" width="830" height="30"/><text class="label" x="178" y="83" text-anchor="end">Custom TCP</text><line class="stem" x1="416.4" x2="489.4" y1="79" y2="79"/><circle class="s3" cx="489.4" cy="79" r="5"/><circle class="s2" cx="461.4" cy="79" r="5"/><circle class="s1" cx="416.4" cy="79" r="5"/><text class="value" x="407.4" y="83" text-anchor="end">12.5</text></g>
+<g class="row" tabindex="0" data-tip="NNG / nanomsg SP|p50 13.2 µs · p99 37.2 µs · p99.9 93.1 µs · max 2,978 µs"><rect class="hit" x="0" y="94" width="830" height="30"/><text class="label" x="178" y="113" text-anchor="end">NNG / nanomsg SP</text><line class="stem" x1="421.3" x2="596.9" y1="109" y2="109"/><circle class="s3" cx="596.9" cy="109" r="5"/><circle class="s2" cx="514.6" cy="109" r="5"/><circle class="s1" cx="421.3" cy="109" r="5"/><text class="value" x="412.3" y="113" text-anchor="end">13.2</text></g>
+<g class="row" tabindex="0" data-tip="FlatBuffers / TCP|p50 13.4 µs · p99 37.3 µs · p99.9 122 µs · max 2,822 µs"><rect class="hit" x="0" y="124" width="830" height="30"/><text class="label" x="178" y="143" text-anchor="end">FlatBuffers / TCP</text><line class="stem" x1="422.7" x2="621.1" y1="139" y2="139"/><circle class="s3" cx="621.1" cy="139" r="5"/><circle class="s2" cx="514.9" cy="139" r="5"/><circle class="s1" cx="422.7" cy="139" r="5"/><text class="value" x="413.7" y="143" text-anchor="end">13.4</text></g>
+<g class="row" tabindex="0" data-tip="MessagePack / TCP|p50 13.8 µs · p99 45.5 µs · p99.9 137 µs · max 2,857 µs"><rect class="hit" x="0" y="154" width="830" height="30"/><text class="label" x="178" y="173" text-anchor="end">MessagePack / TCP</text><line class="stem" x1="425.4" x2="631.3" y1="169" y2="169"/><circle class="s3" cx="631.3" cy="169" r="5"/><circle class="s2" cx="532.6" cy="169" r="5"/><circle class="s1" cx="425.4" cy="169" r="5"/><text class="value" x="416.4" y="173" text-anchor="end">13.8</text></g>
+<g class="row" tabindex="0" data-tip="Cap&#39;n Proto / TCP|p50 21.1 µs · p99 42.9 µs · p99.9 161 µs · max 1,670 µs"><rect class="hit" x="0" y="184" width="830" height="30"/><text class="label" x="178" y="203" text-anchor="end">Cap&#39;n Proto / TCP</text><line class="stem" x1="463.8" x2="646.2" y1="199" y2="199"/><circle class="s3" cx="646.2" cy="199" r="5"/><circle class="s2" cx="527.4" cy="199" r="5"/><circle class="s1" cx="463.8" cy="199" r="5"/><text class="value" x="454.8" y="203" text-anchor="end">21.1</text></g>
+<g class="row" tabindex="0" data-tip="WebSocket|p50 28.5 µs · p99 41.0 µs · p99.9 168 µs · max 4,424 µs"><rect class="hit" x="0" y="214" width="830" height="30"/><text class="label" x="178" y="233" text-anchor="end">WebSocket</text><line class="stem" x1="490.7" x2="650.0" y1="229" y2="229"/><circle class="s3" cx="650.0" cy="229" r="5"/><circle class="s2" cx="523.3" cy="229" r="5"/><circle class="s1" cx="490.7" cy="229" r="5"/><text class="value" x="481.7" y="233" text-anchor="end">28.5</text></g>
+<g class="row" tabindex="0" data-tip="ZeroMQ (JeroMQ)|p50 32.0 µs · p99 100 µs · p99.9 234 µs · max 2,509 µs"><rect class="hit" x="0" y="244" width="830" height="30"/><text class="label" x="178" y="263" text-anchor="end">ZeroMQ (JeroMQ)</text><line class="stem" x1="501.0" x2="679.7" y1="259" y2="259"/><circle class="s3" cx="679.7" cy="259" r="5"/><circle class="s2" cx="603.6" cy="259" r="5"/><circle class="s1" cx="501.0" cy="259" r="5"/><text class="value" x="492.0" y="263" text-anchor="end">32.0</text></g>
+<g class="row" tabindex="0" data-tip="gRPC|p50 32.2 µs · p99 186 µs · p99.9 394 µs · max 4,504 µs"><rect class="hit" x="0" y="274" width="830" height="30"/><text class="label" x="178" y="293" text-anchor="end">gRPC</text><line class="stem" x1="501.5" x2="726.3" y1="289" y2="289"/><circle class="s3" cx="726.3" cy="289" r="5"/><circle class="s2" cx="658.9" cy="289" r="5"/><circle class="s1" cx="501.5" cy="289" r="5"/><text class="value" x="492.5" y="293" text-anchor="end">32.2</text></g>
+<g class="row" tabindex="0" data-tip="Redis pub/sub|p50 47.3 µs · p99 92.7 µs · p99.9 186 µs · max 2,657 µs"><rect class="hit" x="0" y="304" width="830" height="30"/><text class="label" x="178" y="323" text-anchor="end">Redis pub/sub</text><line class="stem" x1="536.1" x2="659.2" y1="319" y2="319"/><circle class="s3" cx="659.2" cy="319" r="5"/><circle class="s2" cx="596.6" cy="319" r="5"/><circle class="s1" cx="536.1" cy="319" r="5"/><text class="value" x="527.1" y="323" text-anchor="end">47.3</text></g>
+<g class="row" tabindex="0" data-tip="QUIC (Netty/quiche)|p50 58.0 µs · p99 96.9 µs · p99.9 182 µs · max 3,327 µs"><rect class="hit" x="0" y="334" width="830" height="30"/><text class="label" x="178" y="353" text-anchor="end">QUIC (Netty/quiche)</text><line class="stem" x1="554.5" x2="656.9" y1="349" y2="349"/><circle class="s3" cx="656.9" cy="349" r="5"/><circle class="s2" cx="600.5" cy="349" r="5"/><circle class="s1" cx="554.5" cy="349" r="5"/><text class="value" x="545.5" y="353" text-anchor="end">58.0</text></g>
+<g class="row" tabindex="0" data-tip="Arrow Flight|p50 61.7 µs · p99 207 µs · p99.9 457 µs · max 1,613 µs"><rect class="hit" x="0" y="364" width="830" height="30"/><text class="label" x="178" y="383" text-anchor="end">Arrow Flight</text><line class="stem" x1="560.0" x2="739.7" y1="379" y2="379"/><circle class="s3" cx="739.7" cy="379" r="5"/><circle class="s2" cx="668.8" cy="379" r="5"/><circle class="s1" cx="560.0" cy="379" r="5"/><text class="value" x="551.0" y="383" text-anchor="end">61.7</text></g>
+</svg>
+</figure>
+<details><summary>Latency table (µs)</summary>
+<table>
+<thead><tr><th>Transport</th><th>min</th><th>mean</th><th>p50</th><th>p90</th><th>p99</th><th>p99.9</th><th>p99.99</th><th>max</th></tr></thead>
+<tbody>
+<tr><th>Shared memory (mmap)</th><td>1.56</td><td>2.56</td><td>1.97</td><td>3.87</td><td>5.83</td><td>8.24</td><td>34.2</td><td>2,993</td></tr>
+<tr><th>Custom TCP</th><td>11.0</td><td>13.0</td><td>12.5</td><td>14.5</td><td>20.6</td><td>28.1</td><td>68.7</td><td>2,727</td></tr>
+<tr><th>NNG / nanomsg SP</th><td>11.3</td><td>15.0</td><td>13.2</td><td>21.2</td><td>37.2</td><td>93.1</td><td>174</td><td>2,978</td></tr>
+<tr><th>FlatBuffers / TCP</th><td>11.6</td><td>16.6</td><td>13.4</td><td>25.5</td><td>37.3</td><td>122</td><td>341</td><td>2,822</td></tr>
+<tr><th>MessagePack / TCP</th><td>12.0</td><td>16.9</td><td>13.8</td><td>27.1</td><td>45.5</td><td>137</td><td>341</td><td>2,857</td></tr>
+<tr><th>Cap&#39;n Proto / TCP</th><td>19.1</td><td>23.0</td><td>21.1</td><td>25.1</td><td>42.9</td><td>161</td><td>1,334</td><td>1,670</td></tr>
+<tr><th>WebSocket</th><td>26.8</td><td>29.8</td><td>28.5</td><td>31.0</td><td>41.0</td><td>168</td><td>940</td><td>4,424</td></tr>
+<tr><th>ZeroMQ (JeroMQ)</th><td>26.0</td><td>42.2</td><td>32.0</td><td>66.9</td><td>100</td><td>234</td><td>574</td><td>2,509</td></tr>
+<tr><th>gRPC</th><td>26.9</td><td>46.9</td><td>32.2</td><td>80.1</td><td>186</td><td>394</td><td>1,173</td><td>4,504</td></tr>
+<tr><th>Redis pub/sub</th><td>41.0</td><td>49.9</td><td>47.3</td><td>54.8</td><td>92.7</td><td>186</td><td>2,302</td><td>2,657</td></tr>
+<tr><th>QUIC (Netty/quiche)</th><td>52.8</td><td>60.2</td><td>58.0</td><td>64.3</td><td>96.9</td><td>182</td><td>710</td><td>3,327</td></tr>
+<tr><th>Arrow Flight</th><td>48.0</td><td>75.8</td><td>61.7</td><td>119</td><td>207</td><td>457</td><td>1,115</td><td>1,613</td></tr>
+</tbody></table></details>
+<figure>
+<figcaption>Throughput, round trips per second, sorted by the 4-client result. Log scale, higher is better.</figcaption>
+<div class="legend"><span><svg width="14" height="14" aria-hidden="true"><circle class="s1" cx="7" cy="7" r="5"/></svg>1 client</span><span><svg width="14" height="14" aria-hidden="true"><circle class="s2" cx="7" cy="7" r="5"/></svg>4 clients</span></div>
+<svg viewBox="0 0 870 428" role="img" aria-label="Throughput by transport, 4096 bytes">
+<line class="grid" x1="190.0" x2="190.0" y1="28" y2="398"/><text class="axis" x="190.0" y="414" text-anchor="middle">10k</text><line class="grid minor" x1="252.2" x2="252.2" y1="28" y2="398"/><text class="axis" x="252.2" y="414" text-anchor="middle">20k</text><line class="grid minor" x1="334.5" x2="334.5" y1="28" y2="398"/><text class="axis" x="334.5" y="414" text-anchor="middle">50k</text><line class="grid" x1="396.7" x2="396.7" y1="28" y2="398"/><text class="axis" x="396.7" y="414" text-anchor="middle">100k</text><line class="grid minor" x1="458.9" x2="458.9" y1="28" y2="398"/><text class="axis" x="458.9" y="414" text-anchor="middle">200k</text><line class="grid minor" x1="541.1" x2="541.1" y1="28" y2="398"/><text class="axis" x="541.1" y="414" text-anchor="middle">500k</text><line class="grid" x1="603.3" x2="603.3" y1="28" y2="398"/><text class="axis" x="603.3" y="414" text-anchor="middle">1M</text><line class="grid minor" x1="665.5" x2="665.5" y1="28" y2="398"/><text class="axis" x="665.5" y="414" text-anchor="middle">2M</text><line class="grid minor" x1="747.8" x2="747.8" y1="28" y2="398"/><text class="axis" x="747.8" y="414" text-anchor="middle">5M</text><line class="grid" x1="810.0" x2="810.0" y1="28" y2="398"/><text class="axis" x="810.0" y="414" text-anchor="middle">10M</text><text class="axis" x="810.0" y="22" text-anchor="end">msg/s</text><g class="row" tabindex="0" data-tip="Shared memory (mmap)|1 client 373k msg/s · 4 clients 1.09M msg/s (p50 2.19 µs, p99 7.56 µs)"><rect class="hit" x="0" y="34" width="870" height="30"/><text class="label" x="178" y="53" text-anchor="end">Shared memory (mmap)</text><line class="stem" x1="514.8" x2="611.3" y1="49" y2="49"/><circle class="s1" cx="514.8" cy="49" r="5"/><circle class="s2" cx="611.3" cy="49" r="5"/><text class="value" x="620.3" y="53">1.09M</text></g>
+<g class="row" tabindex="0" data-tip="Custom TCP|1 client 76k msg/s · 4 clients 208k msg/s (p50 14.0 µs, p99 27.3 µs)"><rect class="hit" x="0" y="64" width="870" height="30"/><text class="label" x="178" y="83" text-anchor="end">Custom TCP</text><line class="stem" x1="372.0" x2="462.5" y1="79" y2="79"/><circle class="s1" cx="372.0" cy="79" r="5"/><circle class="s2" cx="462.5" cy="79" r="5"/><text class="value" x="471.5" y="83">208k</text></g>
+<g class="row" tabindex="0" data-tip="NNG / nanomsg SP|1 client 66k msg/s · 4 clients 201k msg/s (p50 15.6 µs, p99 30.3 µs)"><rect class="hit" x="0" y="94" width="870" height="30"/><text class="label" x="178" y="113" text-anchor="end">NNG / nanomsg SP</text><line class="stem" x1="359.4" x2="459.3" y1="109" y2="109"/><circle class="s1" cx="359.4" cy="109" r="5"/><circle class="s2" cx="459.3" cy="109" r="5"/><text class="value" x="468.3" y="113">201k</text></g>
+<g class="row" tabindex="0" data-tip="FlatBuffers / TCP|1 client 60k msg/s · 4 clients 187k msg/s (p50 16.4 µs, p99 35.4 µs)"><rect class="hit" x="0" y="124" width="870" height="30"/><text class="label" x="178" y="143" text-anchor="end">FlatBuffers / TCP</text><line class="stem" x1="350.4" x2="452.8" y1="139" y2="139"/><circle class="s1" cx="350.4" cy="139" r="5"/><circle class="s2" cx="452.8" cy="139" r="5"/><text class="value" x="461.8" y="143">187k</text></g>
+<g class="row" tabindex="0" data-tip="MessagePack / TCP|1 client 59k msg/s · 4 clients 186k msg/s (p50 17.4 µs, p99 31.0 µs)"><rect class="hit" x="0" y="154" width="870" height="30"/><text class="label" x="178" y="173" text-anchor="end">MessagePack / TCP</text><line class="stem" x1="348.6" x2="452.4" y1="169" y2="169"/><circle class="s1" cx="348.6" cy="169" r="5"/><circle class="s2" cx="452.4" cy="169" r="5"/><text class="value" x="461.4" y="173">186k</text></g>
+<g class="row" tabindex="0" data-tip="Cap&#39;n Proto / TCP|1 client 43k msg/s · 4 clients 92k msg/s (p50 25.6 µs, p99 304 µs)"><rect class="hit" x="0" y="184" width="870" height="30"/><text class="label" x="178" y="203" text-anchor="end">Cap&#39;n Proto / TCP</text><line class="stem" x1="321.4" x2="389.5" y1="199" y2="199"/><circle class="s1" cx="321.4" cy="199" r="5"/><circle class="s2" cx="389.5" cy="199" r="5"/><text class="value" x="398.5" y="203">92k</text></g>
+<g class="row" tabindex="0" data-tip="ZeroMQ (JeroMQ)|1 client 23k msg/s · 4 clients 83k msg/s (p50 45.9 µs, p99 75.3 µs)"><rect class="hit" x="0" y="214" width="870" height="30"/><text class="label" x="178" y="233" text-anchor="end">ZeroMQ (JeroMQ)</text><line class="stem" x1="266.4" x2="379.8" y1="229" y2="229"/><circle class="s1" cx="266.4" cy="229" r="5"/><circle class="s2" cx="379.8" cy="229" r="5"/><text class="value" x="388.8" y="233">83k</text></g>
+<g class="row" tabindex="0" data-tip="WebSocket|1 client 33k msg/s · 4 clients 82k msg/s (p50 43.4 µs, p99 71.7 µs)"><rect class="hit" x="0" y="244" width="870" height="30"/><text class="label" x="178" y="263" text-anchor="end">WebSocket</text><line class="stem" x1="297.5" x2="378.5" y1="259" y2="259"/><circle class="s1" cx="297.5" cy="259" r="5"/><circle class="s2" cx="378.5" cy="259" r="5"/><text class="value" x="387.5" y="263">82k</text></g>
+<g class="row" tabindex="0" data-tip="gRPC|1 client 21k msg/s · 4 clients 67k msg/s (p50 52.6 µs, p99 128 µs)"><rect class="hit" x="0" y="274" width="870" height="30"/><text class="label" x="178" y="293" text-anchor="end">gRPC</text><line class="stem" x1="257.4" x2="360.1" y1="289" y2="289"/><circle class="s1" cx="257.4" cy="289" r="5"/><circle class="s2" cx="360.1" cy="289" r="5"/><text class="value" x="369.1" y="293">67k</text></g>
+<g class="row" tabindex="0" data-tip="Redis pub/sub|1 client 20k msg/s · 4 clients 46k msg/s (p50 83.8 µs, p99 109 µs)"><rect class="hit" x="0" y="304" width="870" height="30"/><text class="label" x="178" y="323" text-anchor="end">Redis pub/sub</text><line class="stem" x1="251.7" x2="327.4" y1="319" y2="319"/><circle class="s1" cx="251.7" cy="319" r="5"/><circle class="s2" cx="327.4" cy="319" r="5"/><text class="value" x="336.4" y="323">46k</text></g>
+<g class="row" tabindex="0" data-tip="QUIC (Netty/quiche)|1 client 17k msg/s · 4 clients 29k msg/s (p50 129 µs, p99 207 µs)"><rect class="hit" x="0" y="334" width="870" height="30"/><text class="label" x="178" y="353" text-anchor="end">QUIC (Netty/quiche)</text><line class="stem" x1="235.2" x2="285.0" y1="349" y2="349"/><circle class="s1" cx="235.2" cy="349" r="5"/><circle class="s2" cx="285.0" cy="349" r="5"/><text class="value" x="294.0" y="353">29k</text></g>
+<g class="row" tabindex="0" data-tip="Arrow Flight|1 client 13k msg/s · 4 clients 17k msg/s (p50 247 µs, p99 398 µs)"><rect class="hit" x="0" y="364" width="870" height="30"/><text class="label" x="178" y="383" text-anchor="end">Arrow Flight</text><line class="stem" x1="214.6" x2="237.7" y1="379" y2="379"/><circle class="s1" cx="214.6" cy="379" r="5"/><circle class="s2" cx="237.7" cy="379" r="5"/><text class="value" x="246.7" y="383">17k</text></g>
+</svg>
+</figure>
+<details><summary>Throughput table</summary>
+<table>
+<thead><tr><th>Transport</th><th>1 client msg/s</th><th>4 clients msg/s</th><th>scaling</th><th>4-client p50 µs</th><th>4-client p99 µs</th></tr></thead>
+<tbody>
+<tr><th>Shared memory (mmap)</th><td>373k</td><td>1.09M</td><td>2.9×</td><td>2.19</td><td>7.56</td></tr>
+<tr><th>Custom TCP</th><td>76k</td><td>208k</td><td>2.7×</td><td>14.0</td><td>27.3</td></tr>
+<tr><th>NNG / nanomsg SP</th><td>66k</td><td>201k</td><td>3.0×</td><td>15.6</td><td>30.3</td></tr>
+<tr><th>FlatBuffers / TCP</th><td>60k</td><td>187k</td><td>3.1×</td><td>16.4</td><td>35.4</td></tr>
+<tr><th>MessagePack / TCP</th><td>59k</td><td>186k</td><td>3.2×</td><td>17.4</td><td>31.0</td></tr>
+<tr><th>Cap&#39;n Proto / TCP</th><td>43k</td><td>92k</td><td>2.1×</td><td>25.6</td><td>304</td></tr>
+<tr><th>ZeroMQ (JeroMQ)</th><td>23k</td><td>83k</td><td>3.5×</td><td>45.9</td><td>75.3</td></tr>
+<tr><th>WebSocket</th><td>33k</td><td>82k</td><td>2.5×</td><td>43.4</td><td>71.7</td></tr>
+<tr><th>gRPC</th><td>21k</td><td>67k</td><td>3.1×</td><td>52.6</td><td>128</td></tr>
+<tr><th>Redis pub/sub</th><td>20k</td><td>46k</td><td>2.3×</td><td>83.8</td><td>109</td></tr>
+<tr><th>QUIC (Netty/quiche)</th><td>17k</td><td>29k</td><td>1.7×</td><td>129</td><td>207</td></tr>
+<tr><th>Arrow Flight</th><td>13k</td><td>17k</td><td>1.3×</td><td>247</td><td>398</td></tr>
+</tbody></table></details>
+</section>
+<section>
+<h2>What each transport does</h2>
+<dl class="transports">
+<dt>Arrow Flight <code>arrow-flight</code></dt><dd>Arrow Flight 18.3 DoAction(&quot;echo&quot;) -&gt; one Result, gRPC/HTTP2 underneath (per-call RPC overhead)</dd>
+<dt>Cap&#39;n Proto / TCP <code>capnproto</code></dt><dd>capnproto-java 0.1.16, Message{id, payload} struct, standard segment framing on a SocketChannel</dd>
+<dt>Custom TCP <code>custom-tcp</code></dt><dd>java.net.Socket, TCP_NODELAY, 4-byte length-prefixed frames, thread per connection (baseline)</dd>
+<dt>FlatBuffers / TCP <code>flatbuffers</code></dt><dd>flatbuffers-java 25.2, Message{id, payload} table per frame, 4-byte length prefix, java.net.Socket</dd>
+<dt>MessagePack / TCP <code>msgpack-tcp</code></dt><dd>msgpack-core, [id, bin] array per message, self-delimiting stream over java.net.Socket</dd>
+<dt>NNG / nanomsg SP <code>nng</code></dt><dd>SP REQ/REP wire protocol over TCP (u64 size + request-id header), pure Java, no native lib</dd>
+<dt>QUIC (Netty/quiche) <code>quic</code></dt><dd>Netty 4.2 QUIC codec + native quiche, TLS 1.3, one bidirectional stream, length-prefixed frames</dd>
+<dt>Redis pub/sub <code>redis-pub-sub</code></dt><dd>Jedis 5 PUBLISH/SUBSCRIBE through embedded redis-server; request + reply = 2 broker hops</dd>
+<dt>Shared memory (mmap) <code>ipc-shared-mem</code></dt><dd>memory-mapped file per connection, acquire/release sequence flags, busy-spin with backoff</dd>
+<dt>WebSocket <code>websockets</code></dt><dd>binary frames (client frames masked per RFC 6455): Netty 4.2 server, Java-WebSocket 1.6 client</dd>
+<dt>ZeroMQ (JeroMQ) <code>zeromq</code></dt><dd>JeroMQ 0.6 REQ/REP over tcp://127.0.0.1, single-threaded REP server fair-queuing all clients</dd>
+<dt>gRPC <code>grpc</code></dt><dd>grpc-java 1.68 unary call, protobuf {id, bytes}, HTTP/2 via grpc-netty-shaded, blocking stub</dd>
+</dl>
+<p class="note">Numbers are for this machine and run only. In-JVM loopback hides real network costs, so use them to compare transports, not to predict production latency.</p>
+</section>
+<div id="tip" role="tooltip" hidden><strong></strong><span></span></div>
+<script>(() => {
+  const tip = document.getElementById('tip');
+  const [val, name] = [tip.querySelector('strong'), tip.querySelector('span')];
+  const show = (g, x, y) => {
+    const [n, v] = g.dataset.tip.split('|');
+    val.textContent = v; name.textContent = n; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(x + 14, innerWidth - r.width - 8) + 'px';
+    tip.style.top = Math.max(8, y - r.height - 10) + 'px';
+  };
+  document.querySelectorAll('.row').forEach(g => {
+    g.addEventListener('pointermove', e => show(g, e.clientX, e.clientY));
+    g.addEventListener('pointerleave', () => tip.hidden = true);
+    g.addEventListener('focus', () => { const r = g.getBoundingClientRect(); show(g, r.left + r.width / 2, r.top); });
+    g.addEventListener('blur', () => tip.hidden = true);
+  });
+})();
+</script>
+</main>
+</body>
+</html>

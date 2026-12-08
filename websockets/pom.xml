@@ -8,18 +8,38 @@
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
 	<artifactId>websockets</artifactId>
+	<description>Binary WebSocket frames: Netty 4.2 server, Java-WebSocket client.</description>
 	<dependencies>
-		<!--
-		https://mvnrepository.com/artifact/org.java-websocket/Java-WebSocket -->
 		<dependency>
-			<groupId>org.java-websocket</groupId>
-			<artifactId>Java-WebSocket</artifactId>
-			<version>1.5.3</version>
+			<groupId>net.dev4any1.jct</groupId>
+			<artifactId>jct-core</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- client -->
+		<dependency>
+			<groupId>org.java-websocket</groupId>
+			<artifactId>Java-WebSocket</artifactId>
+			<version>1.6.0</version>
+		</dependency>
+		<!-- server: Java-WebSocket's server intermittently never sends replies (see WebSocketTransport) -->
+		<dependency>
+			<groupId>io.netty</groupId>
+			<artifactId>netty-codec-http</artifactId>
+		</dependency>
 	</dependencies>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>io.netty</groupId>
+				<artifactId>netty-bom</artifactId>
+				<version>4.2.22.Final</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 </project>

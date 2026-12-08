@@ -1,17 +1,14 @@
 syntax = "proto3";
 
 option java_multiple_files = true;
-option java_package = "net.dev4any1.jct.grpc";
+option java_package = "net.dev4any1.jct.grpc.proto";
 option java_outer_classname = "EchoProto";
 
 service EchoService {
-    rpc Echo (EchoRequest) returns (EchoResponse);
+    rpc Echo (EchoMessage) returns (EchoMessage);
 }
 
-message EchoRequest {
-    string message = 1;
-}
-
-message EchoResponse {
-    string message = 1;
+message EchoMessage {
+    uint64 id = 1;
+    bytes payload = 2;
 }

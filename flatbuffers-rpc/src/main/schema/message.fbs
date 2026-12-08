@@ -1,0 +1,11 @@
+// Source schema for net.dev4any1.jct.flatbuffers.fbs.Message.
+// The Java class is checked in (flatc is a native tool, not available from Maven). Regenerate with:
+//   flatc --java -o src/main/java src/main/schema/message.fbs
+namespace net.dev4any1.jct.flatbuffers.fbs;
+
+table Message {
+  id:ulong;
+  payload:[ubyte];
+}
+
+root_type Message;

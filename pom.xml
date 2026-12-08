@@ -6,45 +6,111 @@
 	<artifactId>jct</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
+
 	<properties>
-		<maven.compiler.source>17</maven.compiler.source>
-		<maven.compiler.target>17</maven.compiler.target>
+		<maven.compiler.release>17</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<junit.version>5.11.4</junit.version>
+
+		<!-- Benchmark knobs are plain -D options forwarded to the test JVMs (defaults in Benchmark.Config):
+		     -Djct.warmup=10000 -Djct.iterations=20000 -Djct.clients=4 -Djct.payloads=64,4096 -->
+		<jct.results.dir>${maven.multiModuleProjectDirectory}/target/jct-results</jct.results.dir>
+		<!-- extra JVM flags for test forks; the jdk24+ profile fills it -->
+		<jct.argLine></jct.argLine>
+		<jct.report.file>${maven.multiModuleProjectDirectory}/target/jct-report.html</jct.report.file>
 	</properties>
+
 	<modules>
+		<module>jct-core</module>
 		<module>custom-tcp</module>
+		<module>ipc-shared-mem</module>
 		<module>zero-mq</module>
+		<module>nng-nanomessage</module>
 		<module>websockets</module>
-		<!--<module>capnproto-rpc</module>-->
-		<!--<module>nng-nanomessage</module>-->
-		<!-- !! <module>flatbuffers-rpc</module> -->
-		<!--<module>quick-rpc</module>-->
 		<module>redis-pub-sub</module>
-		<module>http3-msgpack</module>
-		<!--<module>ipc-shared-mem</module>-->
-		<module>arrow-flight</module>
+		<module>msgpack-tcp</module>
+		<module>flatbuffers-rpc</module>
+		<module>capnproto-rpc</module>
 		<module>grpc</module>
+		<module>arrow-flight</module>
+		<module>quick-rpc</module>
+		<module>jct-report</module>
 	</modules>
+
 	<build>
 		<pluginManagement>
 			<plugins>
 				<plugin>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>3.13.0</version>
+				</plugin>
+				<plugin>
 					<artifactId>maven-surefire-plugin</artifactId>
-					<version>3.0.0-M5</version>
+					<version>3.5.2</version>
 					<configuration>
-						<forkMode>always</forkMode>
-						<debugForkedProcess>true</debugForkedProcess>
+						<!-- every test class gets a fresh JVM: no JIT/GC state leaks between transports -->
+						<forkCount>1</forkCount>
+						<reuseForks>false</reuseForks>
+						<forkedProcessTimeoutInSeconds>900</forkedProcessTimeoutInSeconds>
+						<argLine>@{jct.argLine}</argLine>
+						<systemPropertyVariables>
+							<jct.results.dir>${jct.results.dir}</jct.results.dir>
+						</systemPropertyVariables>
 					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>exec-maven-plugin</artifactId>
+					<version>3.5.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.xolstice.maven.plugins</groupId>
+					<artifactId>protobuf-maven-plugin</artifactId>
+					<version>0.6.1</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>jdk24+</id>
+			<activation>
+				<jdk>[24,)</jdk>
+			</activation>
+			<properties>
+				<!-- libraries here (msgpack, netty, arrow, protobuf) still use sun.misc.Unsafe / JNI -->
+				<jct.argLine>--sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED</jct.argLine>
+			</properties>
+		</profile>
+	</profiles>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<version>${junit.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-nop</artifactId>
+			<version>2.0.16</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
+				<groupId>net.dev4any1.jct</groupId>
+				<artifactId>jct-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-api</artifactId>
-				<version>5.11.4</version>
-				<scope>test</scope>
+				<version>${junit.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

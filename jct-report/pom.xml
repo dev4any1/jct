@@ -1,0 +1,59 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>net.dev4any1.jct</groupId>
+		<artifactId>jct</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+	<artifactId>jct-report</artifactId>
+	<packaging>pom</packaging>
+	<description>Runs last: collects every module's benchmark results into target/jct-report.html.</description>
+
+	<dependencies>
+		<dependency>
+			<groupId>net.dev4any1.jct</groupId>
+			<artifactId>jct-core</artifactId>
+		</dependency>
+		<!-- the transport modules are listed only so the reactor builds (and tests) them first -->
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>custom-tcp</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>ipc-shared-mem</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>zero-mq</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>nng-nanomessage</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>websockets</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>redis-pub-sub</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>msgpack-tcp</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>flatbuffers-rpc</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>capnproto-rpc</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>grpc</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>arrow-flight</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+		<dependency><groupId>net.dev4any1.jct</groupId><artifactId>quick-rpc</artifactId><version>${project.version}</version><scope>provided</scope></dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>html-report</id>
+						<phase>package</phase>
+						<goals>
+							<goal>java</goal>
+						</goals>
+						<configuration>
+							<mainClass>net.dev4any1.jct.core.report.ReportGenerator</mainClass>
+							<classpathScope>compile</classpathScope>
+							<arguments>
+								<argument>${jct.results.dir}</argument>
+								<argument>${jct.report.file}</argument>
+							</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>

@@ -8,98 +8,21 @@
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
 	<artifactId>flatbuffers-rpc</artifactId>
+	<description>FlatBuffers-encoded messages over length-prefixed TCP frames.</description>
 	<dependencies>
 		<dependency>
-			<groupId>com.google.flatbuffers</groupId>
-			<artifactId>flatbuffers-java</artifactId>
-			<version>23.5.26</version>
+			<groupId>net.dev4any1.jct</groupId>
+			<artifactId>jct-core</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>com.google.flatbuffers</groupId>
+			<artifactId>flatbuffers-java</artifactId>
+			<version>25.2.10</version>
+		</dependency>
 	</dependencies>
-	<build>
-		<plugins>
-			<plugin>
-				<artifactId>maven-surefire-plugin</artifactId>
-			</plugin>
-			<plugin>
-			    <groupId>org.codehaus.mojo</groupId>
-			    <artifactId>exec-maven-plugin</artifactId>
-			    <version>3.1.0</version>
-			    <executions>
-			        <execution>
-			            <id>install-cmake</id>
-			            <phase>validate</phase>
-			            <goals>
-			                <goal>exec</goal>
-			            </goals>
-			            <configuration>
-			                <executable>sh</executable>
-			                <arguments>
-			                    <argument>-c</argument>
-			                    <argument>
-			                        if ! command -v cmake &amp;> /dev/null; then
-			                            echo "Installing CMake...";
-			                            if command -v apt-get &amp;> /dev/null; then
-			                                sudo apt-get update &amp;&amp; sudo apt-get install -y cmake;
-			                            elif command -v yum &amp;> /dev/null; then
-			                                sudo yum install -y cmake;
-			                            elif command -v brew &amp;> /dev/null; then
-			                                brew install cmake;
-			                            else
-			                                echo "Package manager not found. Please install CMake manually.";
-			                                exit 1;
-			                            fi
-			                        else
-			                            echo "CMake is already installed.";
-			                        fi
-			                    </argument>
-			                </arguments>
-			            </configuration>
-			        </execution>
-			    </executions>
-			</plugin>	
-			<plugin>
-				<groupId>com.sequsoft.maven.plugins</groupId>
-				<artifactId>flatbuffers-maven-plugin</artifactId>
-				<version>0.0.1</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>compile-flatbuffers</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<version>1.12.0</version>
-					<sources>
-						<source>${basedir}/src/main/message.fbs</source>
-					</sources>
-					<generators>
-						<generator>all</generator>
-					</generators>
-					<includes>
-						<include>${basedir}/src/main/resources</include>
-					</includes>
-					<destination>${basedir}/target/generated-sources</destination>
-				</configuration>
-			</plugin>
-
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.3.0</version>
-				<configuration>
-					<includes>
-						<include>**/*.class</include>
-						<include>
-							${project.build.directory}/generated-sources/flatbuffers/**/*.class</include>
-					</includes>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
 </project>
