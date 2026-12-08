@@ -8,18 +8,17 @@
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
 	<artifactId>arrow-flight</artifactId>
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>org.apache.arrow</groupId>
-				<artifactId>arrow-flight</artifactId>
-				<version>18.2.0</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
+	<description>Apache Arrow Flight DoAction (gRPC/HTTP2) request/reply.</description>
 	<dependencies>
+		<dependency>
+			<groupId>net.dev4any1.jct</groupId>
+			<artifactId>jct-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.apache.arrow</groupId>
 			<artifactId>flight-core</artifactId>
@@ -28,23 +27,25 @@
 			<groupId>org.apache.arrow</groupId>
 			<artifactId>arrow-memory-netty</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>io.grpc</groupId>
-			<artifactId>grpc-netty-shaded</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
-			<scope>test</scope>
-		</dependency>
 	</dependencies>
-
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.apache.arrow</groupId>
+				<artifactId>arrow-bom</artifactId>
+				<version>18.3.0</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<build>
 		<plugins>
 			<plugin>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<argLine>--add-opens=java.base/java.nio=org.apache.arrow.memory.netty.core,ALL-UNNAMED</argLine>					
+					<!-- Arrow's Netty allocator needs reflective access to java.nio -->
+					<argLine>@{jct.argLine} --add-opens=java.base/java.nio=ALL-UNNAMED</argLine>
 				</configuration>
 			</plugin>
 		</plugins>

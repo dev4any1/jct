@@ -8,11 +8,56 @@
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
 	<artifactId>quick-rpc</artifactId>
+	<description>QUIC (RFC 9000) bidirectional stream via Netty 4.2 + native quiche.</description>
 	<dependencies>
 		<dependency>
-			<groupId>io.netty.incubator</groupId>
-			<artifactId>netty-incubator-transport-native-quic</artifactId>
-			<version>0.0.48.Final</version>
+			<groupId>net.dev4any1.jct</groupId>
+			<artifactId>jct-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.netty</groupId>
+			<artifactId>netty-codec-native-quic</artifactId>
+			<version>${netty.version}</version>
+			<classifier>${os.detected.classifier}</classifier>
+		</dependency>
+		<dependency>
+			<groupId>io.netty</groupId>
+			<artifactId>netty-codec-classes-quic</artifactId>
+		</dependency>
+		<!-- self-signed certificate generation for the QUIC/TLS 1.3 handshake -->
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcpkix-jdk18on</artifactId>
+			<version>1.80</version>
 		</dependency>
 	</dependencies>
+	<properties>
+		<netty.version>4.2.22.Final</netty.version>
+	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>io.netty</groupId>
+				<artifactId>netty-bom</artifactId>
+				<version>${netty.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	<build>
+		<extensions>
+			<!-- sets os.detected.classifier, used to pick the native quiche library -->
+			<extension>
+				<groupId>kr.motd.maven</groupId>
+				<artifactId>os-maven-plugin</artifactId>
+				<version>1.7.1</version>
+			</extension>
+		</extensions>
+	</build>
 </project>
