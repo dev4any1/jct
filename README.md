@@ -10,7 +10,8 @@ mvn clean install          # build, test and benchmark everything (~2 min), then
 open target/jct-report.html
 ```
 
-Latest committed report: [`docs/benchmark-report.html`](docs/benchmark-report.html).
+Latest committed report: [view rendered](https://htmlpreview.github.io/?https://github.com/dev4any1/jct/blob/master/docs/benchmark-report.html)
+([source](docs/benchmark-report.html)).
 
 Tuning (plain `-D` options, forwarded to the test JVMs):
 
